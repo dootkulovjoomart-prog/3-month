@@ -5,16 +5,26 @@ def main_page(page: ft.Page):
     page.theme_mode = ft.ThemeMode.LIGHT
     
     text_hello = ft.Text('Hello world')
+    greating_history = []
+    history_text = ft.Text(value = 'ИСТОРИЯ:')
+    love_list =[]
+    love_text = ft.Text(value= 'My favorites : ')
+
+
 
     def on_button_click(_):
         name = name_input.value
         now = datetime.now()
-        time_str = now.strftime("%d/%m/%Y, %H:%M:%S")
+        
         
         if name:
             text_hello.color = None
-            text_hello.value = F' {time_str} : Hello {name}'
+            text_hello.value = F'Hello {name}'
             name_input.value = None
+
+            greating_history.append((name , now))
+            greating_history[:]=greating_history[-5:]
+            history_text.value = "History : \n" + "\n".join(f"{n} - {t}"for n , t in greating_history )
 
         else:
             text_hello.value = 'Enter correct name'
@@ -35,8 +45,45 @@ def main_page(page: ft.Page):
 
     theme_button = ft.IconButton(icon=ft.Icons.BRIGHTNESS_6, on_click=button_changer)
 
-    main_button = ft.Row([name_input , elevated_button , theme_button])
+    def clear_history(_):
+        greating_history.clear()
+        history_text.value = "History : "
+    
+    clear_all_button = ft.IconButton(ft.Icons.DELETE,on_click=clear_history)
 
-    page.add(text_hello , main_button)
+    def love_history(_):
+        if greating_history:
+            last_history = greating_history[-1]
+            love_list.append(last_history)
+
+            love_text.value = 'My favorites : \n' + '\n'.join(love_list)
+        
+            
+    love_button =ft.IconButton(ft.Icons.FAVORITE, on_click=love_history)
+
+    def clear_fav(_):
+        love_list.clear()
+        love_text.value = 'My favorites :'
+    clear_fav_button =ft.IconButton(ft.Icons.DELETE , on_click=clear_fav)
+
+    def filter_time(_):
+        morning_history = []
+        evening_history = []
+        for name , time in greating_history : 
+            if time.hour <  12 :
+                morning_history.append(F"{name} - {time.strftime('%H:%M:%S')}")
+            else:
+                evening_history.append(F"{name} - {time.strftime('%H:%M:%S')}")
+
+        history_text.value = "Morning history: \n" + "\n".join(morning_history)
+        history_text.value = "Evening history: \n" + "\n".join(evening_history)
+        print(evening_history)
+
+                  
+    filter_button = ft. IconButton (ft.Icons.FILTER_LIST, on_click=filter_time)
+
+    main_button = ft.Row([name_input , elevated_button , theme_button,clear_all_button,love_button , clear_fav_button, filter_button])
+
+    page.add(text_hello , main_button ,history_text,love_text)
 
 ft.run(main_page)
